@@ -8,25 +8,108 @@
 .svn/
 .hg/
 
-### Flatpak, Sandboxes & Virtualization ###
+### Flatpak, Containers, Mounts & Virtualization ###
 /.var/
 /.wine/
+/.local/share/flatpak/
+/.local/share/containers/
+/sshfs/
 
-### Log Files & Directories ###
+### Log Files, Crash Reports & Runtime State ###
 *.log
 *.log.*
 log/
 logs/
+Log/
+Logs/
+Crash Reports/
+Crashpad/
+crashes/
+minidumps/
+datareporting/
+saved-telemetry-pings/
+Pending Pings/
 /.local/state/
+/.local/share/xorg/
+/.xsession-errors*
 
-### System, OS & Desktop Caches ###
+### Browsers ###
+/.mozilla/
+/.config/mozilla/
+/.local/share/firefoxpwa/
+/.zen/
+/.config/zen/
+/.midori/
+/.dillo/
+/.config/falkon/
+/.config/epiphany/
+/.local/share/epiphany/
+/.config/google-chrome/
+/.config/google-chrome-beta/
+/.config/google-chrome-unstable/
+/.config/chromium/
+/.config/microsoft-edge/
+/.config/microsoft-edge-beta/
+/.config/microsoft-edge-dev/
+/.config/BraveSoftware/
+/.config/vivaldi/
+/.config/opera/
+/.floorp/
+/.config/floorp/
+/.librewolf/
+/.config/librewolf/
+/.waterfox/
+/.config/waterfox/
+
+### System, OS, Browser & Desktop Caches ###
 /.cache/
-/.local/share/Trash/
-/.gvfs/
+.cache/
+cache/
+Cache/
+Caches/
+cache2/
+Cache_Data/
+CachedData/
+CachedConfigurations/
+CachedExtensionVSIXs/
+CachedProfilesData/
+Code Cache/
+GPUCache/
+GrShaderCache/
+GraphiteDawnCache/
+DawnGraphiteCache/
+DawnWebGPUCache/
+ShaderCache/
+Service Worker/
+Shared Dictionary/
+WebStorage/
+startupCache/
+jumpListCache/
+blob_storage/
+storage/temporary/
+gmp-widevinecdm/
+gmp-gmpopenh264/
+*.cache
 /.thumbnails/
+thumbnails/
+/.nv/
+/.mesa_shader_cache/
+/.ccache/
+/.local/share/Trash/
+/.local/share/gvfs-metadata/
+/.local/share/recently-used.xbel
+/.gvfs/
+/.config/user-share/
+/.icons/
+/.themes/
+/.fonts/
+/.local/share/icons/
+/.local/share/themes/
+/.local/share/fonts/
 /.local/share/backgrounds/
+/.zcompdump*
 
-### macOS Metadata & Temporary Files ###
+### macOS & Windows Metadata / Temporary Files ###
 .DS_Store
 ._*
 .Spotlight-V100/
@@ -34,16 +117,32 @@ logs/
 .fseventsd/
 .AppleDouble/
 .TemporaryItems/
+Thumbs.db
+desktop.ini
+lost+found/
 
-### Editor & OS Temporary Files ###
+### Editor, Download & OS Temporary Files ###
+/.tmp/
+.tmp/
+tmp/
+temp/
 *.tmp
 *.temp
 *~
 *.swp
 *.swo
+*.swn
 *.bak
+*.orig
 *.lock
 storage.lock
+.~lock.*#
+[#]*#
+.#*
+*.pid
+*.part
+*.crdownload
+*.download
 
 ### Development, Runtimes & Package Manager Caches ###
 __pycache__/
@@ -52,18 +151,78 @@ __pycache__/
 *.pyd
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
 .venv/
 venv/
 site-packages/
 node_modules/
 /.npm/
+/.yarn/cache/
+/.pnpm-store/
+/.bun/install/cache/
 /.cargo/registry/
 /.cargo/git/
 /.rustup/
+/.gradle/caches/
+/.gradle/wrapper/
+/.gradle/daemon/
+/.gradle/native/
+/.gradle/workers/
+/.gradle/notifications/
+/.m2/repository/
+/.nuget/packages/
+/.net/
+/.dotnet/
+/.android/adb.5037
+/.conda/pkgs/
+/.go/pkg/mod/
+/go/pkg/mod/
 
-### Application Specific Caches & Telemetry ###
+### Application Specific Caches, Plugins, Binaries & Telemetry ###
 /.zoom/
 /.cursor/
 /.code/
 /.vscode/
+/.vscode-shared/
+User/History/
+workspaceStorage/
+globalStorage/
+User/sync/
+/.config/Code/Backups/
+/.config/Code/Local Storage/
+/.config/Code/Session Storage/
+/.config/Code/Dictionaries/
+/.config/Code/agentPlugins/
+/.config/Code/agentSessionData/
+/.config/Code/agent-host/
+/.config/Code/Cookies*
+/.config/Code/DIPS*
+/.config/Code/Trust Tokens*
+/.config/Code/SharedStorage*
+/.config/Code/Network Persistent State
+/.config/Code/TransportSecurity
+/.config/Code/Local State
+/.config/Code/machineid
+/.config/Signal/stickers.noindex/
+/.config/Signal/optionalResources/
+/.config/Signal/IndexedDB/
+/.config/Signal/Local Storage/
+/.config/Signal/Session Storage/
+/.local/share/nvim/mason/
+/.local/share/nvim/lazy/
+/.claude.json.backup.*
+/.antigravity/
+/.antigravity-server/
+/.gemini/antigravity/
+/.gemini/antigravity-cli/
+/.gemini/antigravity*
+/.gemini/bin/agy
+/.local/bin/agy
+/.local/bin/agy.*.old
+/.config/Antigravity/
+/.config/antigravity/
+/.local/share/Antigravity/
+/.local/share/antigravity/
 telemetry/
