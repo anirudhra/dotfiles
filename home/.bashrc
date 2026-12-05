@@ -26,4 +26,6 @@ unset rc
 source "${HOME}/.profile"
 command -v zoxide &>/dev/null && eval "$(zoxide init bash)"
 [ -f ~/.prompt ] && . ~/.prompt
+# Omarchy CLI tab-completion (no-op on non-Omarchy distros)
+[ -r /usr/share/omarchy/default/bash/completions ] && . /usr/share/omarchy/default/bash/completions
 

@@ -1,0 +1,9 @@
+# Increase shell/top-bar typography by ~2.25pt (12px -> 15px).
+# Bar height and icon sizes scale automatically via [bar] scale-with-font = true.
+# Pin launcher/heading tokens back down so Super+Space stays compact.
+[font]
+base-size = 15
+body-small = 12
+title = 14
+heading = 16
+icon-large = 18

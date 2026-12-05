@@ -1,0 +1,41 @@
+/* Compact Firefox window & bookmarks bar text for Omarchy Catppuccin Custom */
+
+/* Window chrome: tabs, navigation/URL bar, menubar, popups */
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#urlbar,
+#urlbar-input,
+.urlbarView,
+#menubar-items,
+#toolbar-menubar,
+menupopup,
+menuitem,
+menu {
+  font-size: 13.5px !important;
+}
+
+.tab-label,
+.tab-text {
+  font-size: 13.5px !important;
+}
+
+/* Bookmarks bar: slightly smaller text and clean vertical spacing */
+#PersonalToolbar,
+#PlacesToolbar,
+#PlacesToolbarItems,
+#PlacesToolbarItems .bookmark-item,
+toolbarbutton.bookmark-item,
+toolbarbutton.bookmark-item > .toolbarbutton-text {
+  font-size: 12.5px !important;
+}
+
+#PersonalToolbar {
+  --bookmark-block-padding: 3px !important;
+  min-height: 26px !important;
+}
+
+#PlacesToolbarItems > .bookmark-item {
+  padding-block: 3px !important;
+  padding-inline: 5px !important;
+}

@@ -322,10 +322,16 @@ alias gitclone="git clone --depth=1"
 alias gitpack="git reflog expire --expire=now --all 2>/dev/null && git prune --expire=now 2>/dev/null && git repack -a -d -f --depth=250 --window=250 2>/dev/null || git gc --prune=now 2>/dev/null || true"
 
 # Update dotfiles repository (uses git when available, falls back to zip/tar archive download)
+# Pass --force / -f to allow resetting over local uncommitted changes or unpushed commits.
 dotupdate() {
   local df_base="${DOTFILES_HOME:-${HOME}}"
   local df_dir="${df_base}/dotfiles"
   local git_summary=""
+  local force_reset=0
+
+  if [ "${1:-}" = "--force" ] || [ "${1:-}" = "-f" ]; then
+    force_reset=1
+  fi
 
   if command -v git >/dev/null 2>&1 && [ -d "${df_dir}/.git" ]; then
     local old_head=""
@@ -345,10 +351,19 @@ dotupdate() {
         git fetch origin "$cur_branch"
       fi
       if ! git pull --ff-only 2>/dev/null; then
-        echo "Notice: Fast-forward pull not possible on '$cur_branch'. Resetting to origin/$cur_branch..."
-        git reset --hard "origin/$cur_branch"
+        local dirty ahead
+        dirty="$(git status --porcelain 2>/dev/null || true)"
+        ahead="$(git rev-list --count "origin/${cur_branch}..HEAD" 2>/dev/null || echo 0)"
+        if [ "$force_reset" -eq 1 ] || { [ -z "$dirty" ] && [ "${ahead:-0}" -eq 0 ]; }; then
+          echo "Notice: Fast-forward pull not possible on '$cur_branch'. Resetting to origin/$cur_branch..."
+          git reset --hard "origin/$cur_branch"
+        else
+          echo "Error: Refusing to reset '$df_dir' — local uncommitted changes or unpushed commits detected." >&2
+          echo "Commit/stash/push your changes first, or run 'dotupdate --force' to discard them." >&2
+          return 1
+        fi
       fi
-    )
+    ) || return 1
     new_head="$(git -C "$df_dir" rev-parse --short HEAD 2>/dev/null || true)"
     if [ -n "$old_head" ] && [ -n "$new_head" ] && [ "$old_head" != "$new_head" ]; then
       if git -C "$df_dir" cat-file -e "${old_head}^{commit}" 2>/dev/null; then
@@ -392,6 +407,8 @@ dotupdate() {
 
   if [ -x "${df_dir}/common/scripts/dotsync.sh" ] && { [ "${MACHINE_TYPE:-}" = "embedded" ] || [ "${MACHINE_TYPE:-}" = "router" ] || ! command -v stow >/dev/null 2>&1; }; then
     "${df_dir}/common/scripts/dotsync.sh"
+  elif command -v stow >/dev/null 2>&1 && [ -x "${df_dir}/common/scripts/dotstow.sh" ]; then
+    "${df_dir}/common/scripts/dotstow.sh" --backup
   elif command -v stow >/dev/null 2>&1; then
     if [ -f "${HOME}/.gitconfig" ] && [ ! -L "${HOME}/.gitconfig" ] && [ ! -f "${HOME}/.gitconfig.local" ]; then
       cp -p "${HOME}/.gitconfig" "${HOME}/.gitconfig.local" 2>/dev/null || true
@@ -685,8 +702,9 @@ else
 
   #stow aliases
   if [ -x "$(command -v stow)" ]; then
-    alias unstow='cd ${HOME}/dotfiles/home && stow --verbose=2 --target=${HOME} --delete . && cd -'
-    alias restow='cd ${HOME}/dotfiles/home && stow --verbose=1 --target=${HOME} --stow --adopt . && cd -'
+    alias dotstow='${HOME}/dotfiles/common/scripts/dotstow.sh'
+    alias unstow='${HOME}/dotfiles/common/scripts/dotstow.sh --delete'
+    alias restow='${HOME}/dotfiles/common/scripts/dotstow.sh'
   else
     # call the manual stow function
     alias restow=manualstow

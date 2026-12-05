@@ -154,12 +154,16 @@ backup_local_items "file" files_to_backup[@]
 backup_local_items "dir" dirs_to_backup[@]
 
 if command -v stow >/dev/null 2>&1; then
-  info "Stowing dotfiles from ${DOTFILES_DIR}/home to ${HOME}..."
-  cd "${DOTFILES_DIR}/home" || exit 1
-  stow --verbose=1 --target="${HOME}" --stow --adopt .
-  git restore .
-  stow --verbose=1 --target="${HOME}" --stow .
-  cd "${INSTALL_DIR}" || exit 1
+  info "Stowing dotfiles via dotstow.sh..."
+  if [ -x "${DOTFILES_DIR}/common/scripts/dotstow.sh" ]; then
+    "${DOTFILES_DIR}/common/scripts/dotstow.sh" --backup
+  else
+    cd "${DOTFILES_DIR}/home" || exit 1
+    stow --verbose=1 --no-folding --target="${HOME}" --stow --adopt .
+    git restore .
+    stow --verbose=1 --no-folding --target="${HOME}" --restow .
+    cd "${INSTALL_DIR}" || exit 1
+  fi
   info "Dotfiles stowed successfully."
 else
   warn "stow is not installed; skipping dotfiles linking. Install stow with 'brew install stow'."

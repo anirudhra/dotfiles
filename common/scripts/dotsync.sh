@@ -89,13 +89,29 @@ fi
 # General Linux / macOS / Server mode (Full Stow-like file walk)
 # ----------------------------------------------------------------------------
 
-# 1. Clean up broken/dead symlinks pointing into dotfiles/home
-find "$TARGET_DIR" -maxdepth 3 \
+DOTFILES_ROOT="${DOTFILES_BASE}/dotfiles"
+LOCAL_CONFIG="${DOTFILES_LOCAL_CONFIG:-$TARGET_DIR/.dotfiles.local}"
+
+# Resolve packages using dotstow.sh if available, else default to "home"
+PACKAGES="home"
+if [ -x "${DOTFILES_ROOT}/common/scripts/dotstow.sh" ] && command -v bash >/dev/null 2>&1; then
+  PACKAGES="$("${DOTFILES_ROOT}/common/scripts/dotstow.sh" --print-packages 2>/dev/null || echo "home")"
+fi
+
+if [ -r "$LOCAL_CONFIG" ]; then
+  # shellcheck disable=SC1090
+  . "$LOCAL_CONFIG"
+fi
+
+echo "Syncing packages: $PACKAGES"
+
+# 1. Clean up broken/dead symlinks pointing into dotfiles
+find "$TARGET_DIR" -maxdepth 4 \
   \( -name ".cache" -o -name "node_modules" -o -name ".cargo" -o -name ".rustup" -o -name ".git" -o -name ".mozilla" -o -name "Downloads" \) -prune \
   -o -type l -print | while IFS= read -r link; do
   target=$(readlink "$link" 2>/dev/null || true)
   case "$target" in
-  "${SRC_DIR}"*)
+  "${DOTFILES_ROOT}/"*|*"dotfiles/"*)
     if [ ! -e "$link" ]; then
       echo "Removing dead symlink: $link"
       rm -f "$link"
@@ -104,39 +120,67 @@ find "$TARGET_DIR" -maxdepth 3 \
   esac
 done
 
-# 2. Walk all files in dotfiles/home (including hidden dotfiles)
-(cd "$SRC_DIR" && find . -type f ! -path "./.git/*" ! -name ".git" ! -name "README*") | while IFS= read -r file; do
-  rel_path="${file#./}"
-  dest="${TARGET_DIR}/${rel_path}"
-  dest_dir=$(dirname "$dest")
-  src_abs="${SRC_DIR}/${rel_path}"
+# 2. Walk all files across resolved packages (including hidden dotfiles)
+# shellcheck disable=SC2086
+for pkg in $PACKAGES; do
+  PKG_DIR="${DOTFILES_ROOT}/${pkg}"
+  [ -d "$PKG_DIR" ] || continue
 
-  # Create destination subdirectory if needed (e.g. ~/.config/...)
-  [ ! -d "$dest_dir" ] && mkdir -p "$dest_dir"
+  (cd "$PKG_DIR" && find . -type f ! -path "./.git/*" ! -name ".git" ! -name "README*") | while IFS= read -r file; do
+    rel_path="${file#./}"
 
-  # Skip if destination already resolves to the exact same file (via direct symlink or symlinked parent directory)
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    dest_real=$(realpath "$dest" 2>/dev/null || true)
-    src_real=$(realpath "$src_abs" 2>/dev/null || true)
-    if [ -n "$dest_real" ] && [ "$dest_real" = "$src_real" ]; then
-      continue
+    # Respect DOTFILES_IGNORE_REGEX (newline-separated ERE patterns) if configured
+    if [ -n "${DOTFILES_IGNORE_REGEX:-}" ]; then
+      skip_file=0
+      while IFS= read -r rx; do
+        [ -n "$rx" ] || continue
+        if printf '%s\n' "$rel_path" | grep -Eq "$rx"; then
+          skip_file=1
+          break
+        fi
+      done <<EOF
+$DOTFILES_IGNORE_REGEX
+EOF
+      [ "$skip_file" -eq 1 ] && continue
     fi
-  fi
 
-  # Safely handle existing destination if it does not resolve to the source file
-  if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-    # Destination is a regular unversioned file/directory - back it up to prevent data loss
-    backup_path="${dest}.bak.$(date +%Y%m%d_%H%M%S)"
-    echo "Warning: Existing non-symlink file found. Backing up: $dest -> $backup_path"
-    mv "$dest" "$backup_path"
-  elif [ -L "$dest" ]; then
-    # Destination is an outdated symlink - remove it
-    rm -f "$dest"
-  fi
+    dest="${TARGET_DIR}/${rel_path}"
+    dest_dir=$(dirname "$dest")
+    src_abs="${PKG_DIR}/${rel_path}"
 
-  # Create the atomic symlink
-  ln -sfn "$src_abs" "$dest"
-  echo "Linked: ~/${rel_path} -> ${SRC_DIR}/${rel_path}"
+    # Create destination subdirectory if needed (e.g. ~/.config/..., ~/.ssh with 0700)
+    if [ ! -d "$dest_dir" ]; then
+      if [ "$dest_dir" = "${TARGET_DIR}/.ssh" ]; then
+        mkdir -m 0700 -p "$dest_dir"
+      else
+        mkdir -p "$dest_dir"
+      fi
+    fi
+
+    # Skip if destination already resolves to the exact same file (via direct symlink or symlinked parent directory)
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      dest_real=$(realpath "$dest" 2>/dev/null || true)
+      src_real=$(realpath "$src_abs" 2>/dev/null || true)
+      if [ -n "$dest_real" ] && [ "$dest_real" = "$src_real" ]; then
+        continue
+      fi
+    fi
+
+    # Safely handle existing destination if it does not resolve to the source file
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+      # Destination is a regular unversioned file/directory - back it up to prevent data loss
+      backup_path="${dest}.bak.$(date +%Y%m%d_%H%M%S)"
+      echo "Warning: Existing non-symlink file found. Backing up: $dest -> $backup_path"
+      mv "$dest" "$backup_path"
+    elif [ -L "$dest" ]; then
+      # Destination is an outdated symlink - remove it
+      rm -f "$dest"
+    fi
+
+    # Create the atomic symlink
+    ln -sfn "$src_abs" "$dest"
+    echo "Linked: ~/${rel_path} -> ${PKG_DIR}/${rel_path}"
+  done
 done
 
 echo "Dotfiles sync complete."

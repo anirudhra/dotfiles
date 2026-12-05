@@ -6,7 +6,13 @@ Repository for cross-platform dotfiles, system configurations, and automation sc
 
 ## Directory Overview
 
-* **[`home/`](home/)**: Universal dotfiles for both Linux and macOS managed via GNU Stow or [`dotsync.sh`](common/scripts/dotsync.sh) (`.zshrc`, `.bashrc`, `.profile`, `.aliases`, `.vimrc`, `.config/`).
+* **Modular GNU Stow Packages** (managed via [`dotstow.sh`](common/scripts/dotstow.sh) or [`dotsync.sh`](common/scripts/dotsync.sh)):
+  * **[`home/`](home/)**: Universal CLI/shell dotfiles for Linux, macOS, servers, and routers (`.zshrc`, `.bashrc`, `.profile`, `.aliases*`, `.vimrc`, `.ssh/config`, `bat`, `btop`, `eza`, `fastfetch`, `tmux`, `yazi`).
+  * **[`nvim/`](nvim/)**: Neovim and Neovide configuration (auto-stowed everywhere except Omarchy, which uses its native Neovim config).
+  * **[`omarchy/`](omarchy/)**: Omarchy custom themes (auto-stowed on Omarchy only).
+  * **[`linux-desktop/`](linux-desktop/)**: Standard Linux desktop configs (`autostart`, `easyeffects`, `edge-flags.conf`, `solaar`, `ulauncher`, `xsettingsd`, `plank`, `.gtkrc-2.0`).
+  * **[`pipewire/`](pipewire/)**: PipeWire user configs (`raop-discover.conf` with `ifexists nofail`).
+  * **[`terminals/`](terminals/)**: Terminal emulator configs (`alacritty`, `ghostty`, `wezterm`; skipped by default on Omarchy and headless servers).
 * **[`client/`](client/README.md)**: Workstation setup, package provisioning, desktop themes, and utilities:
   * **[`client/linux/`](client/linux/README.md)**: Linux desktop clients (Debian, Fedora, Arch) and GNOME customizations.
   * **[`client/macos/`](client/macos/README.md)**: macOS workstations (Apple Silicon & Intel), Homebrew, Karabiner, and GPU telemetry.

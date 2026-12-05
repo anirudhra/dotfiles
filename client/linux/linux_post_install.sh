@@ -188,15 +188,17 @@ backup_local_items "dir" dirs_to_backup[@]
 
 info "Backup pre-stow completed"
 
-# activate stow
+# activate stow via unified OS/distro-aware wrapper
 info "Stowing dotfiles..."
-cd "${DOTFILES_DIR}/home" || exit 1
-stow --verbose=1 --target="${HOME}" --stow --adopt .
-# above will overwrite git repo if files already exist in $HOME,
-# git restore . will restore with the correct versions, this is a trick to overwrite with repo files, then stow again
-git restore .
-stow --verbose=1 --target="${HOME}" --stow .
-cd "${INSTALL_DIR}" || exit 1
+if [ -x "${DOTFILES_DIR}/common/scripts/dotstow.sh" ]; then
+  "${DOTFILES_DIR}/common/scripts/dotstow.sh" --backup
+else
+  cd "${DOTFILES_DIR}/home" || exit 1
+  stow --verbose=1 --no-folding --target="${HOME}" --stow --adopt .
+  git restore .
+  stow --verbose=1 --no-folding --target="${HOME}" --restow .
+  cd "${INSTALL_DIR}" || exit 1
+fi
 
 ####################################################################################
 # Restore GNOME shell extension sessings via config

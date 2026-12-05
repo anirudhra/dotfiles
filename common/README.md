@@ -7,12 +7,13 @@ This directory contains cross-platform scripts, system utilities, and Ansible in
 ## Directory Structure
 
 - **`common/scripts/`**: System utilities and tools:
-  - [`sshkeygen.sh`](file:///home/anirudh/dotfiles/common/scripts/sshkeygen.sh): Generates modern SSH key pairs (Ed25519 / ECDSA / RSA), deploys public keys to local and remote nodes, purges legacy keys, and manages `ssh-agent`.
-  - [`dotsync.sh`](file:///home/anirudh/dotfiles/common/scripts/dotsync.sh): Standalone symlink synchronizer for `~/dotfiles/home` with dead-link cleanup and data safety backups.
-  - [`routerfastfetch`](file:///home/anirudh/dotfiles/common/scripts/routerfastfetch): Lightweight, high-performance system summary tool designed specifically for BusyBox / ash on embedded routers (DD-WRT / OpenWrt).
-  - [`btrfsrsyncbackup.sh`](file:///home/anirudh/dotfiles/common/scripts/btrfsrsyncbackup.sh): Snapshot, incremental send/receive, and rsync backup tool with retention management for Btrfs volumes.
-  - [`nerdfonts_install.sh`](file:///home/anirudh/dotfiles/common/scripts/nerdfonts_install.sh): Interactive installer for Nerd Fonts with automatic cleanup and XDG directory compliance.
-  - [`sync_itunes_playlists.py`](file:///home/anirudh/dotfiles/common/scripts/sync_itunes_playlists.py): iTunes smart playlist parser and UTF-8 relative M3U8 generator with atomic rollback protection.
+  - [`dotstow.sh`](scripts/dotstow.sh): Unified OS/distro-aware GNU Stow manager (`home`, `nvim`, `omarchy`, `linux-desktop`, `pipewire`, `terminals`) with `--no-folding` safety, dead-symlink cleanup, CLI overrides (`--with`, `--without`, `--ignore`), and persistent per-machine overrides in `~/.dotfiles.local`.
+  - [`sshkeygen.sh`](scripts/sshkeygen.sh): Generates modern SSH key pairs (Ed25519 / ECDSA / RSA), deploys public keys to local and remote nodes, purges legacy keys, and manages `ssh-agent`.
+  - [`dotsync.sh`](scripts/dotsync.sh): Standalone symlink synchronizer for machines without GNU Stow (honors `dotstow.sh` package selection and `~/.dotfiles.local`, with router mode and dead-link cleanup).
+  - [`routerfastfetch`](scripts/routerfastfetch): Lightweight, high-performance system summary tool designed specifically for BusyBox / ash on embedded routers (DD-WRT / OpenWrt).
+  - [`btrfsrsyncbackup.sh`](scripts/btrfsrsyncbackup.sh): Snapshot, incremental send/receive, and rsync backup tool with retention management for Btrfs volumes.
+  - [`nerdfonts_install.sh`](scripts/nerdfonts_install.sh): Interactive installer for Nerd Fonts with automatic cleanup and XDG directory compliance.
+  - [`sync_itunes_playlists.py`](scripts/sync_itunes_playlists.py): iTunes smart playlist parser and UTF-8 relative M3U8 generator with atomic rollback protection.
 
 - **`common/ansible/`**: Infrastructure automation:
   - `inventory.yaml`: Central inventory of local/remote PVE hosts, LXCs, VMs, SBCs, and routers with consolidated defaults.

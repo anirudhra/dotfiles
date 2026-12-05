@@ -20,9 +20,13 @@ jobs:
             bash -n "$f"
           done
           echo "==> Checking dotfiles aliases and profiles..."
-          for f in $(git ls-files 'home/.aliases*' 'home/.profile*' 'home/.helperfuncs' 'home/.filefuncs' 'home/.gitfuncs'); do
+          for f in $(git ls-files 'home/.aliases*' 'home/.profile*' 'home/.bashrc' 'home/.bash_profile' 'home/.helperfuncs' 'home/.filefuncs' 'home/.gitfuncs'); do
             bash -n "$f"
           done
+
+      - name: ShellCheck (Stow & Sync Scripts)
+        run: |
+          shellcheck -S warning common/scripts/dotstow.sh common/scripts/dotsync.sh common/ansible/clientscripts/updatedotfiles.sh
 
       - name: Ansible Playbook Syntax Validation
         run: |

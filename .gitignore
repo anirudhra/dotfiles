@@ -9,7 +9,10 @@ btop.log
 # don't save tmux git repos
 home/.config/tmux/plugins/
 # easyeffects runtime cache
-home/.config/easyeffects/.ld.so/
+linux-desktop/.config/easyeffects/.ld.so/
+# never commit SSH keys or known_hosts (keep only config)
+home/.ssh/*
+!home/.ssh/config
 # vim doc tags index and persistent undo history
 home/.vim/doc/tags
 home/.vim/undo/
