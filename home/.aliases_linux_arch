@@ -19,8 +19,19 @@ debuglog "Arch aliases sourced"
 export pkgmgr="yay"
 export pkgmgralt="pacman"
 
-alias fullclean='${pkgmgr} -Scc'
-alias fullupdate='${pkgmgr} -Syu'
+if command -v omarchy >/dev/null 2>&1 || [[ -d /usr/share/omarchy ]]; then
+  debuglog "Omarchy detected; using omarchy update/pkg aliases"
+  alias fullupdate='omarchy update'
+  alias fullclean='omarchy update pkg prune && omarchy update orphan pkgs'
+  alias upgrade='omarchy update'
+  alias fwupdate='omarchy update firmware'
+  alias pkgadd='omarchy pkg add'
+  alias pkgaur='omarchy pkg aur add'
+  alias pkgrm='omarchy pkg drop'
+else
+  alias fullclean='${pkgmgr} -Scc'
+  alias fullupdate='${pkgmgr} -Syu'
+fi
 
 #alias fullupgrade='fullupdate && fullclean'
 # alias fullclean='${pkgmgr} -Syu && ${pkgmgr} -Scc && sudo flatpak uninstall --unused -y'

@@ -251,10 +251,14 @@ getsbckernels() {
 ##############################################
 
 if command -v fwupdmgr >/dev/null 2>&1; then
-  alias fwupdate='sudo fwupdmgr refresh --force && sudo fwupdmgr get-updates && sudo fwupdmgr update'
+  if ! alias fwupdate >/dev/null 2>&1; then
+    alias fwupdate='sudo fwupdmgr refresh --force && sudo fwupdmgr get-updates && sudo fwupdmgr update'
+  fi
   alias checkfw='sudo fwupdmgr get-devices'
 else
-  alias fwupdate="warn \"fwupdmgr not supported on this platform\""
+  if ! alias fwupdate >/dev/null 2>&1; then
+    alias fwupdate="warn \"fwupdmgr not supported on this platform\""
+  fi
   alias checkfw="warn \"fwupdmgr not supported on this platform\""
 fi
 
@@ -309,9 +313,9 @@ alias serialnum='sudo dmidecode -t system'
 alias showlog='sudo tail -f /var/log/messages'
 alias gtkupdate="cd \"${DOTFILES_HOME:-$HOME}/dotfiles/client/linux\" && ./gtk/gtkthemes.sh && cd -"
 
-# pkgmgr is defined in aliases_linux_<distro>
-alias pkgadd="sudo ${pkgmgr} install -y"
-alias pkgrm="sudo ${pkgmgr} remove -y"
+# pkgmgr is defined in aliases_linux_<distro> (respect distro-specific overrides like Omarchy)
+if ! alias pkgadd >/dev/null 2>&1; then alias pkgadd="sudo ${pkgmgr} install -y"; fi
+if ! alias pkgrm >/dev/null 2>&1; then alias pkgrm="sudo ${pkgmgr} remove -y"; fi
 
 #tailscale
 alias tsup="sudo tailscale up --accept-routes && tailscale status"
@@ -400,7 +404,9 @@ elif [[ "${MACHINE_TYPE}" == "guest" ]] || [[ "${MACHINE_TYPE}" == "sbc" ]]; the
     alias bbdefcfg="bitbake virtual/kernel -c savedefconfig"
   fi
 
-  alias upgrade='fullupdate && fullclean && flatpakupdate && fwupdate && dockerupdateall'
+  if ! alias upgrade >/dev/null 2>&1; then
+    alias upgrade='fullupdate && fullclean && flatpakupdate && fwupdate && dockerupdateall'
+  fi
 
 # for client machines
 elif [[ "${MACHINE_TYPE}" == "client" ]]; then
@@ -415,7 +421,9 @@ elif [[ "${MACHINE_TYPE}" == "client" ]]; then
   export PVEDIR="${SERVERDIR}/pve/maintenance"
   export OMVDIR="${SERVERDIR}/omv"
 
-  alias upgrade='fullupdate && fullclean && flatpakupdate && fwupdate && dockerupdateall'
+  if ! alias upgrade >/dev/null 2>&1; then
+    alias upgrade='fullupdate && fullclean && flatpakupdate && fwupdate && dockerupdateall'
+  fi
 
 # Embedded / Router aliases
 elif [[ "${MACHINE_TYPE}" == "embedded" ]] || [[ "${MACHINE_TYPE}" == "router" ]]; then
@@ -442,7 +450,9 @@ elif [[ "${MACHINE_TYPE}" == "embedded" ]] || [[ "${MACHINE_TYPE}" == "router" ]
 
   alias fullclean="warn \"fullclean not supported on this platform\""
 else
-  alias upgrade='fullupdate && fullclean && flatpakupdate && fwupdate && dockerupdateall'
+  if ! alias upgrade >/dev/null 2>&1; then
+    alias upgrade='fullupdate && fullclean && flatpakupdate && fwupdate && dockerupdateall'
+  fi
 fi
 
 # generic aliases

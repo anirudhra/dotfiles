@@ -12,12 +12,12 @@
 menupopup,
 menuitem,
 menu {
-  font-size: 13.5px !important;
+  font-size: 15px !important;
 }
 
 .tab-label,
 .tab-text {
-  font-size: 13.5px !important;
+  font-size: 15px !important;
 }
 
 /* Bookmarks bar: slightly smaller text and clean vertical spacing */
@@ -27,12 +27,12 @@ menu {
 #PlacesToolbarItems .bookmark-item,
 toolbarbutton.bookmark-item,
 toolbarbutton.bookmark-item > .toolbarbutton-text {
-  font-size: 12.5px !important;
+  font-size: 14px !important;
 }
 
 #PersonalToolbar {
   --bookmark-block-padding: 3px !important;
-  min-height: 26px !important;
+  min-height: 28px !important;
 }
 
 #PlacesToolbarItems > .bookmark-item {
