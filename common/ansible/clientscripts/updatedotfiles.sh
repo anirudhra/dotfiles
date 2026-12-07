@@ -26,14 +26,19 @@ if [ "${1:-}" = "--force" ] || [ "${1:-}" = "-f" ]; then
 fi
 
 if ! git pull --ff-only 2>/dev/null; then
-  dirty="$(git status --porcelain 2>/dev/null || true)"
-  ahead="$(git rev-list --count "origin/${current_branch}..HEAD" 2>/dev/null || echo 0)"
+  dirty="$(git status --porcelain --untracked-files=no 2>/dev/null || true)"
+  is_shallow="$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)"
+  ahead=0
+  if [ "$is_shallow" != "true" ]; then
+    ahead="$(git rev-list --count "origin/${current_branch}..HEAD" 2>/dev/null || echo 0)"
+  fi
   if [ "$FORCE_RESET" = "1" ] || { [ -z "$dirty" ] && [ "${ahead:-0}" -eq 0 ]; }; then
     echo "Notice: Fast-forward pull not possible on '$current_branch'. Resetting to origin/$current_branch..."
     git reset --hard "origin/$current_branch"
   else
-    echo "Error: Refusing to reset '$DOTFILES_DIR' — local uncommitted changes or unpushed commits detected." >&2
-    echo "Commit/stash/push your changes first, or re-run with --force / DOTFILES_FORCE_RESET=1." >&2
+    echo "Error: Refusing to reset '$DOTFILES_DIR' — local tracked changes or unpushed commits detected." >&2
+    [ -n "$dirty" ] && printf '%s\n' "$dirty" >&2
+    echo "Commit/stash/push your changes first, or re-run with --force / DOTFILES_FORCE_RESET=1 (Ansible: -e force=true)." >&2
     exit 1
   fi
 fi

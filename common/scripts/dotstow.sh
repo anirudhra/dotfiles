@@ -454,10 +454,10 @@ if [ "$ADOPT" -eq 1 ]; then
     exit 0
   fi
 
-  # Safety check: refuse `git restore` if selected packages already have uncommitted edits
+  # Safety check: refuse `git restore` if selected packages already have uncommitted tracked edits
   dirty=""
   if command -v git >/dev/null 2>&1 && [ -d "$DOTFILES_DIR/.git" ]; then
-    dirty="$(git -C "$DOTFILES_DIR" status --porcelain -- "${RESOLVED_PACKAGES[@]}" 2>/dev/null || true)"
+    dirty="$(git -C "$DOTFILES_DIR" status --porcelain --untracked-files=no -- "${RESOLVED_PACKAGES[@]}" 2>/dev/null || true)"
   fi
 
   if [ -n "$dirty" ]; then

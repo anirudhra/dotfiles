@@ -351,14 +351,19 @@ dotupdate() {
         git fetch origin "$cur_branch"
       fi
       if ! git pull --ff-only 2>/dev/null; then
-        local dirty ahead
-        dirty="$(git status --porcelain 2>/dev/null || true)"
-        ahead="$(git rev-list --count "origin/${cur_branch}..HEAD" 2>/dev/null || echo 0)"
+        local dirty is_shallow ahead
+        dirty="$(git status --porcelain --untracked-files=no 2>/dev/null || true)"
+        is_shallow="$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)"
+        ahead=0
+        if [ "$is_shallow" != "true" ]; then
+          ahead="$(git rev-list --count "origin/${cur_branch}..HEAD" 2>/dev/null || echo 0)"
+        fi
         if [ "$force_reset" -eq 1 ] || { [ -z "$dirty" ] && [ "${ahead:-0}" -eq 0 ]; }; then
           echo "Notice: Fast-forward pull not possible on '$cur_branch'. Resetting to origin/$cur_branch..."
           git reset --hard "origin/$cur_branch"
         else
-          echo "Error: Refusing to reset '$df_dir' — local uncommitted changes or unpushed commits detected." >&2
+          echo "Error: Refusing to reset '$df_dir' — local tracked changes or unpushed commits detected." >&2
+          [ -n "$dirty" ] && printf '%s\n' "$dirty" >&2
           echo "Commit/stash/push your changes first, or run 'dotupdate --force' to discard them." >&2
           return 1
         fi

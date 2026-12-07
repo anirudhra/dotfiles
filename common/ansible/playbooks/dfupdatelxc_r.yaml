@@ -3,6 +3,8 @@
   tasks:
     - name: Run updatedotfiles.sh script on services hosts at remote site
       ansible.builtin.script: "{{ playbook_dir }}/../clientscripts/updatedotfiles.sh"
+      environment:
+        DOTFILES_FORCE_RESET: "{{ '1' if (force | default(false) | bool) else '0' }}"
       register: out
 
     - ansible.builtin.debug:
