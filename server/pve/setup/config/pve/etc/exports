@@ -1,6 +1,35 @@
-#share sata-ssd over nfs
-# disabling following line as docker containers have permission issues writing to nfs share
-# /mnt/sata-ssd 10.100.100.0/24(rw,sync,no_subtree_check,no_root_squash,no_all_squash)
-# add following instead to resolve write permission issues, set all accesses to root:root from (0) clients, nobody:nogroup corresponds to 65534:65534 but that has issues as well
-/mnt/sata-ssd 10.100.10.0/24(rw,sync,no_subtree_check,all_squash,anonuid=0,anongid=0)
-/mnt/nvme-ssd 10.100.10.0/24(rw,sync,no_subtree_check,all_squash,anonuid=0,anongid=0)
+# Share sata-ssd and nvme-ssd over NFS to explicit trusted hosts only (never /24).
+# Squash all remote clients (including root) to a dedicated non-root UID/GID (1000:1000)
+# rather than root (0:0). Ensure exported directories are writable by UID/GID 1000
+# and match container PUID=1000 / PGID=1000.
+/mnt/sata-ssd \
+  10.100.10.10(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.51(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.60(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.61(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.62(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.63(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.64(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.65(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.66(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.67(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.68(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.69(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.70(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.71(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000)
+
+/mnt/nvme-ssd \
+  10.100.10.10(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.51(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.60(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.61(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.62(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.63(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.64(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.65(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.66(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.67(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.68(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.69(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.70(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000) \
+  10.100.10.71(rw,sync,no_subtree_check,root_squash,all_squash,anonuid=1000,anongid=1000)

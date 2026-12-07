@@ -122,8 +122,26 @@ server_mounts=(
 )
 
 server_subnet_prefix="10.100.10"
-server_subnet="${server_subnet_prefix}.0/24"
 server_ip="${server_subnet_prefix}.50"
+# Restrict NFS exports to explicit trusted client IPs and squash to a non-root UID/GID
+nfs_anon_uid="${NFS_ANON_UID:-1000}"
+nfs_anon_gid="${NFS_ANON_GID:-1000}"
+nfs_allowed_clients=(
+  "${server_subnet_prefix}.10"
+  "${server_subnet_prefix}.51"
+  "${server_subnet_prefix}.60"
+  "${server_subnet_prefix}.61"
+  "${server_subnet_prefix}.62"
+  "${server_subnet_prefix}.63"
+  "${server_subnet_prefix}.64"
+  "${server_subnet_prefix}.65"
+  "${server_subnet_prefix}.66"
+  "${server_subnet_prefix}.67"
+  "${server_subnet_prefix}.68"
+  "${server_subnet_prefix}.69"
+  "${server_subnet_prefix}.70"
+  "${server_subnet_prefix}.71"
+)
 
 #files
 serve_nfs_exports="/etc/exports"
@@ -137,18 +155,24 @@ if [ "${mode}" = "pve" ]; then
 
   # check and export each mount
   echo "Exporting server NFS automounts"
+  nfs_opts="rw,sync,no_subtree_check,root_squash,all_squash,anonuid=${nfs_anon_uid},anongid=${nfs_anon_gid}"
   for mount in "${server_mounts[@]}"; do
     # must be inside /mnt directory, for e.g., /mnt/sata-ssd
     mount_nfs="/mnt/${mount}"
-    if grep -wq "${mount_nfs} ${server_subnet}" ${serve_nfs_exports}; then
-      echo "NFS share mount ${server_subnet}:${mount_nfs} already exists in ${serve_nfs_exports}!"
+    if grep -qE "^${mount_nfs}[[:space:]]" "${serve_nfs_exports}"; then
+      echo "NFS share mount ${mount_nfs} already exists in ${serve_nfs_exports}!"
       echo
     else
-      echo "Exporting NFS share mounts as ${server_subnet}:${mount_nfs}"
+      echo "Exporting NFS share mount ${mount_nfs} to trusted clients (uid:gid ${nfs_anon_uid}:${nfs_anon_gid})"
       echo
-      echo "#share ${mount_nfs} over nfs" >>${serve_nfs_exports}
-      # Align with config/pve/etc/exports to prevent write permission issues on Docker/LXC clients
-      echo "${mount_nfs} ${server_subnet}(rw,sync,no_subtree_check,all_squash,anonuid=0,anongid=0)" >>${serve_nfs_exports}
+      {
+        echo "# share ${mount_nfs} over nfs (explicit trusted hosts, non-root squash)"
+        printf '%s' "${mount_nfs}"
+        for client_ip in "${nfs_allowed_clients[@]}"; do
+          printf ' %s(%s)' "${client_ip}" "${nfs_opts}"
+        done
+        printf '\n'
+      } >>"${serve_nfs_exports}"
     fi
   done
 

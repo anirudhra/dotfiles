@@ -47,17 +47,19 @@ fi
 # temporary storage directory
 _tdir=${TMP_DIR:-/var/tmp}
 
-_tdir=$(mktemp -d $_tdir/proxmox-XXXXXXXX)
+_tdir=$(mktemp -d "${_tdir}/proxmox-XXXXXXXX")
 
 function clean_up {
     exit_code=$?
     echo "Cleaning up"
-    rm -rf $_tdir
+    if [[ -n "${_tdir:-}" && -d "${_tdir}" ]]; then
+        rm -rf -- "${_tdir}"
+    fi
 
     # Ping Healthchecks.io if enabled
-    if [ $HEALTHCHECKS -eq 1 ]; then
+    if [ "$HEALTHCHECKS" -eq 1 ]; then
         echo "Healthchecks.io notification is enabled"
-        curl -fsS -m 10 --retry 5 -o /dev/null $HEALTHCHECKS_URL/${exit_code}
+        curl -fsS -m 10 --retry 5 -o /dev/null "${HEALTHCHECKS_URL}/${exit_code}"
     fi
 }
 

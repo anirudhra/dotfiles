@@ -111,9 +111,9 @@ LOCK="/tmp/$(basename $0).lock"
 acquire_lock() { while ! mkdir $LOCK >/dev/null 2>&1; do sleep 10; done; }
 release_lock() { rmdir $LOCK >/dev/null 2>&1; }
 
-# default to curl, failover to wget (not guaranteed to support tls)
+# default to curl (TLS verification enabled), failover to wget
 which curl &>/dev/null && \
-    GET_URL="curl -sLk --connect-timeout $MAX_WAIT --max-time $MAX_WAIT" || \
+    GET_URL="curl -fsSL --connect-timeout $MAX_WAIT --max-time $MAX_WAIT" || \
     GET_URL="wget -T $MAX_WAIT -qO -"
 
 # wait for wan availability

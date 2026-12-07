@@ -32,7 +32,7 @@ install_entware() {
   cd "${OPTWARE_DIR}" || { error "Failed to change to ${OPTWARE_DIR}"; exit 1; }
   rm -f "${INSTALLER_FILE}" || { error "Failed to remove existing installer"; exit 1; }
   info "Downloading installer..."
-  curl -L -o "${INSTALLER_FILE}" "${ENTWARE_URL}" || { error "Failed to download installer"; exit 1; }
+  curl -fsSL -o "${INSTALLER_FILE}" "${ENTWARE_URL}" || { error "Failed to download installer"; exit 1; }
 
   # run installer
   info "Running installer..."
@@ -106,23 +106,23 @@ ENTWARE_URL=""
 # Build per-arch Entware installer URL or exit if unsupported
 case "$CPU_ARCH" in
 mips) # mips is big endian
-  ENTWARE_URL="http://bin.entware.net/mipssf-k3.4/installer/generic.sh"
+  ENTWARE_URL="https://bin.entware.net/mipssf-k3.4/installer/generic.sh"
   debuglog "mips: ${ENTWARE_URL}"
   ;;
 mipsel) # mipsel is little endian
-  ENTWARE_URL="http://bin.entware.net/mipselsf-k3.4/installer/generic.sh"
+  ENTWARE_URL="https://bin.entware.net/mipselsf-k3.4/installer/generic.sh"
   debuglog "mipsel: ${ENTWARE_URL}"
   ;;
 armv5) # armv5 family
-  ENTWARE_URL="http://bin.entware.net/armv5sf-k3.2/installer/generic.sh"
+  ENTWARE_URL="https://bin.entware.net/armv5sf-k3.2/installer/generic.sh"
   debuglog "armv5 family (${CPU_ARCH}): ${ENTWARE_URL}"
   ;;
 armv7 | armv7l | armv7h) # armv7 family
-  ENTWARE_URL="http://bin.entware.net/armv7sf-k3.2/installer/generic.sh"
+  ENTWARE_URL="https://bin.entware.net/armv7sf-k3.2/installer/generic.sh"
   debuglog "armv7 family (${CPU_ARCH}): ${ENTWARE_URL}"
   ;;
 aarch64) # arm64
-  ENTWARE_URL="http://bin.entware.net/aarch64-k3.10/installer/generic.sh"
+  ENTWARE_URL="https://bin.entware.net/aarch64-k3.10/installer/generic.sh"
   debuglog "arm64: ${ENTWARE_URL}"
   ;;
 unsupported | unknown | *)
