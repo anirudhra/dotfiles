@@ -9,7 +9,7 @@ TARGET_DIR="${DOTFILES_TARGET:-$HOME}"
 LOCAL_CONFIG="${DOTFILES_LOCAL_CONFIG:-$HOME/.dotfiles.local}"
 
 # Known Stow packages in repo (order matters only for display)
-ALL_PACKAGES=(home nvim omarchy linux-desktop pipewire terminals)
+ALL_PACKAGES=(home nvim omarchy linux-desktop pipewire terminals thinkpadt480s)
 
 usage() {
   cat <<'EOF'

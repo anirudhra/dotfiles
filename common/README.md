@@ -7,7 +7,7 @@ This directory contains cross-platform scripts, system utilities, and Ansible in
 ## Directory Structure
 
 - **`common/scripts/`**: System utilities and tools:
-  - [`dotstow.sh`](scripts/dotstow.sh): Unified OS/distro-aware GNU Stow manager (`home`, `nvim`, `omarchy`, `linux-desktop`, `pipewire`, `terminals`) with `--no-folding` safety, dead-symlink cleanup, CLI overrides (`--with`, `--without`, `--ignore`), and persistent per-machine overrides in `~/.dotfiles.local`.
+  - [`dotstow.sh`](scripts/dotstow.sh): Unified OS/distro-aware GNU Stow manager (`home`, `nvim`, `omarchy`, `linux-desktop`, `pipewire`, `terminals`, `thinkpadt480s`) with `--no-folding` safety, dead-symlink cleanup, CLI overrides (`--with`, `--without`, `--ignore`), and persistent per-machine overrides in `~/.dotfiles.local`.
   - [`sshkeygen.sh`](scripts/sshkeygen.sh): Generates modern SSH key pairs (Ed25519 / ECDSA / RSA), deploys public keys to local and remote nodes, purges legacy keys, and manages `ssh-agent`.
   - [`dotsync.sh`](scripts/dotsync.sh): Standalone symlink synchronizer for machines without GNU Stow (honors `dotstow.sh` package selection and `~/.dotfiles.local`, with router mode and dead-link cleanup).
   - [`routerfastfetch`](scripts/routerfastfetch): Lightweight, high-performance system summary tool designed specifically for BusyBox / ash on embedded routers (DD-WRT / OpenWrt).
