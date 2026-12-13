@@ -18,6 +18,7 @@ home/.vim/doc/tags
 home/.vim/undo/
 # Machine-specific overrides & secrets (never committed)
 *.local
+!thinkpadt480s/.local/
 *.local.*
 .local.*
 *.env

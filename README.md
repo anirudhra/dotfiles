@@ -13,7 +13,7 @@ Repository for cross-platform dotfiles, system configurations, and automation sc
   * **[`linux-desktop/`](linux-desktop/)**: Standard Linux desktop configs (`autostart`, `easyeffects`, `edge-flags.conf`, `solaar`, `ulauncher`, `xsettingsd`, `plank`, `.gtkrc-2.0`).
   * **[`pipewire/`](pipewire/)**: PipeWire user configs (`raop-discover.conf` with `ifexists nofail`).
   * **[`terminals/`](terminals/)**: Terminal emulator configs (`alacritty`, `ghostty`, `wezterm`; skipped by default on Omarchy and headless servers).
-  * **[`thinkpadt480s/`](thinkpadt480s/)**: ThinkPad T480s host-specific overrides (Hyprland per-device pointer tuning in `.config/hypr/input.lua`; opt-in via `~/.dotfiles.local`).
+  * **[`thinkpadt480s/`](thinkpadt480s/)**: ThinkPad T480s host-specific overrides (Hyprland per-device pointer tuning in `.config/hypr/input.lua`, simultaneous HDA analog + HDMI/DP WirePlumber/ACP audio profile, and AOC 16T20 EasyEffects preset/autoload; opt-in via `~/.dotfiles.local`).
 * **[`client/`](client/README.md)**: Workstation setup, package provisioning, desktop themes, and utilities:
   * **[`client/linux/`](client/linux/README.md)**: Linux desktop clients (Debian, Fedora, Arch) and GNOME customizations.
   * **[`client/macos/`](client/macos/README.md)**: macOS workstations (Apple Silicon & Intel), Homebrew, Karabiner, and GPU telemetry.
@@ -46,7 +46,7 @@ Repository for cross-platform dotfiles, system configurations, and automation sc
 Optional / host-specific packages (not auto-enabled on any platform, or skipped on specific platforms like `nvim` and `terminals` on Omarchy):
 - **`nvim`**: Neovim (`~/.config/nvim`) and Neovide (`~/.config/neovide`) configs. Auto-enabled on macOS, Linux desktops, and servers; opt-in on Omarchy (which ships its own Neovim config).
 - **`terminals`**: Alacritty, Ghostty, and WezTerm configs. Auto-enabled on macOS and standard Linux desktops; opt-in on Omarchy/servers.
-- **`thinkpadt480s`**: ThinkPad T480s Hyprland per-device pointer tuning (`~/.config/hypr/input.lua`). Opt-in per machine.
+- **`thinkpadt480s`**: ThinkPad T480s host-specific overrides: Hyprland per-device pointer tuning (`~/.config/hypr/input.lua`), simultaneous analog + HDMI/DP audio (`wireplumber` / `alsa-card-profile`), and AOC 16T20 EasyEffects preset + autoloading. Opt-in per machine.
 
 ### Common Usage
 
