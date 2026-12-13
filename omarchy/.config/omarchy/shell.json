@@ -1,0 +1,112 @@
+{
+  "bar": {
+    "background": "glassy",
+    "layout": {
+      "center": [
+        {
+          "format": "ddd d MMM h:mm AP",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
+          "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "San Diego",
+              "zone": "America/Los_Angeles"
+            },
+            {
+              "lat": 12.97194,
+              "lon": 77.59369,
+              "name": "Bengaluru",
+              "region": "Karnataka, IN",
+              "zone": "Asia/Kolkata"
+            }
+          ],
+          "id": "omarchy.elsewhen",
+          "units": "C"
+        },
+        {
+          "id": "omarchy.weather",
+          "unit": "metric"
+        },
+        {
+          "id": "omarchy.media"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.tray"
+        },
+        {
+          "id": "superwhisper.pods"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.agents"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.power"
+        }
+      ],
+      "tray": [
+        {
+          "id": "superwhisper.panel"
+        }
+      ]
+    },
+    "position": "top"
+  },
+  "dock": {
+    "pinned": [
+      "com.thisisgm.flea",
+      "foot",
+      "omawrite",
+      "firefox",
+      "cliamp"
+    ],
+    "position": "bottom",
+    "visibility": "hidden"
+  },
+  "idle": {
+    "lock": 600,
+    "screensaver": 300
+  },
+  "plugins": [],
+  "version": 1
+}
