@@ -96,9 +96,9 @@
     "pinned": [
       "com.thisisgm.flea",
       "foot",
+      "cliamp",
       "omawrite",
-      "firefox",
-      "cliamp"
+      "firefox"
     ],
     "position": "bottom",
     "visibility": "hidden"
