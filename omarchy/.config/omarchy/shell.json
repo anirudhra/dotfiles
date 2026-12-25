@@ -57,13 +57,14 @@
           "id": "omarchy.tray"
         },
         {
-          "id": "superwhisper.pods"
+          "id": "superwhisper.pods",
+          "showBatteryPercent": true
         },
         {
           "id": "omarchy.keyboard-layout"
         },
         {
-          "id": "omarchy.agents"
+          "id": "anirudh.agent-billing"
         },
         {
           "id": "omarchy.bluetooth"
@@ -78,13 +79,13 @@
           "id": "omarchy.audio"
         },
         {
-          "id": "omarchy.monitor"
-        },
-        {
           "id": "omarchy.power"
         }
       ],
       "tray": [
+        {
+          "id": "omarchy.monitor"
+        },
         {
           "id": "superwhisper.panel"
         }
@@ -97,6 +98,7 @@
       "com.thisisgm.flea",
       "foot",
       "cliamp",
+      "Davish",
       "omawrite",
       "firefox"
     ],
