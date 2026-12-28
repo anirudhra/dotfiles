@@ -38,6 +38,9 @@
           "unit": "metric"
         },
         {
+          "id": "io.github.nsumbadze.rubato"
+        },
+        {
           "id": "omarchy.media"
         },
         {
@@ -55,6 +58,9 @@
       "right": [
         {
           "id": "omarchy.tray"
+        },
+        {
+          "id": "wian47.removable-drives"
         },
         {
           "id": "superwhisper.pods",
@@ -84,10 +90,25 @@
       ],
       "tray": [
         {
-          "id": "omarchy.monitor"
+          "id": "superwhisper.panel"
         },
         {
-          "id": "superwhisper.panel"
+          "id": "jishan.amber",
+          "city": "San Diego, California, United States",
+          "latitude": 33.0067,
+          "longitude": -117.069,
+          "nightTemperature": 4000,
+          "enabled": true,
+          "auto": true
+        },
+        {
+          "id": "io.github.nsumbadze.hypr-layout"
+        },
+        {
+          "id": "io.github.juancasanueva.plugin-manager"
+        },
+        {
+          "id": "io.github.momostifler96.omarchy-cleaner"
         }
       ]
     },
@@ -110,5 +131,11 @@
     "screensaver": 300
   },
   "plugins": [],
-  "version": 1
+  "version": 1,
+  "disabledPlugins": [
+    "omarchy.monitor"
+  ],
+  "cloneSourceRestores": [
+    "io.github.nsumbadze.hypr-layout"
+  ]
 }
