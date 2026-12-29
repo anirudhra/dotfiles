@@ -1,0 +1,8 @@
+[font]
+base-size = 14
+
+[bar]
+scale-with-font = true
+
+[spacing]
+scale-with-font = true
