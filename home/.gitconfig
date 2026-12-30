@@ -8,6 +8,7 @@
 	autocrlf = input
 	excludesfile = ~/.gitignore_global
 	whitespace = trailing-space,space-before-tab
+	editor = nvim
 
 [pull]
 	rebase = false
