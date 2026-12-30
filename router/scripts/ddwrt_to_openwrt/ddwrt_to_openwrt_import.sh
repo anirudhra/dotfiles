@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# ddwrt_to_openwrt_import.sh
+# ddwrt_to_openwrt_import.sh (v2)
 # ==============================================================================
 # PURPOSE:
 #   Imports a migration bundle produced by ddwrt_to_openwrt_export.sh into
@@ -11,7 +11,9 @@
 #   1. Backs up existing /etc/config/ to /tmp/openwrt-config-backup-<timestamp>/
 #   2. Extracts /tmp/ddwrt-migration-bundle.tar.gz into /tmp/ddwrt-export/
 #   3. Writes /etc/config/network (br-lan, br-iot, br-guest, br-media + IGMP)
-#   4. Writes /etc/config/dhcp and imports all static DHCP reservations
+#   4. Writes /etc/config/dhcp honoring dnsmasq_options (no-resolv, strict-order,
+#      expand-hosts, local=/lan/, domain=lan, per-bridge dhcp-option) and
+#      imports all static DHCP reservations
 #   5. Writes /etc/config/wireless for all three ath11k radios
 #   6. Writes /etc/config/firewall (zones, forwardings, DNS redirect, port
 #      forwards, multicast & server rules), /etc/nftables.d/10-multicast-ttl.nft,
@@ -26,6 +28,8 @@
 #     run the printed reload command when ready.
 #   - If the bundle was exported in REDACTED mode, replace <REPLACE_PSK> in
 #     /etc/config/wireless before reloading Wi-Fi.
+#   - If AdGuard Home binds port 53 on OpenWrt, change dnsmasq's port in
+#     /etc/config/dhcp (e.g. option port '54' or '0') before starting AdGuard.
 # ==============================================================================
 set -eu
 
@@ -39,8 +43,9 @@ cat <<EOF
 DD-WRT TO OPENWRT IMPORT SCRIPT (ddwrt_to_openwrt_import.sh)
 ====================================================================
 Translates a DD-WRT migration bundle into OpenWrt-native UCI configs
-(network, dhcp + static leases, wireless, firewall/fw4, nftables
-multicast TTL rule, and sysctl) for the Linksys MX4300.
+(network, dhcp + dnsmasq_options + static leases, wireless,
+firewall/fw4, nftables multicast TTL rule, and sysctl) for the
+Linksys MX4300.
 ====================================================================
 
 ====================================================================
@@ -80,11 +85,25 @@ get_nv() {
 CORE="$OUT_DIR/core-nvram.txt"
 WIFI="$OUT_DIR/wireless-nvram.txt"
 HOSTS="$OUT_DIR/dhcp-hosts.txt"
+DNSMASQ_OPTS="$OUT_DIR/dnsmasq_options.conf"
 
 LAN_IP=$(get_nv "$CORE" "lan_ipaddr" "10.100.10.1")
 IOT_IP=$(get_nv "$CORE" "br1_ipaddr" "192.168.130.1")
 GUEST_IP=$(get_nv "$CORE" "br2_ipaddr" "172.16.10.1")
 MEDIA_IP=$(get_nv "$CORE" "br3_ipaddr" "10.0.10.1")
+
+# Parse dnsmasq flags from dnsmasq_options.conf if present
+NORESOLV=0
+STRICTORDER=1
+EXPANDHOSTS=1
+DOMAIN_NAME=$(get_nv "$CORE" "domain" "lan")
+if [ -f "$DNSMASQ_OPTS" ]; then
+    grep -q '^no-resolv' "$DNSMASQ_OPTS" && NORESOLV=1
+    grep -q '^strict-order' "$DNSMASQ_OPTS" && STRICTORDER=1
+    grep -q '^expand-hosts' "$DNSMASQ_OPTS" && EXPANDHOSTS=1
+    dval=$(grep -m1 '^domain=' "$DNSMASQ_OPTS" | cut -d'=' -f2- || true)
+    [ -n "$dval" ] && DOMAIN_NAME="$dval"
+fi
 
 PSK_MORPHEUS=$(get_nv "$WIFI" "wlan0_wpa_psk" "<REPLACE_PSK>")
 PSK_MERO=$(get_nv "$WIFI" "wlan0.1_wpa_psk" "<REPLACE_PSK>")
@@ -171,15 +190,15 @@ config dnsmasq
 	option domainneeded '1'
 	option localise_queries '1'
 	option rebind_protection '0'
-	option local '/lan/'
-	option domain 'lan'
-	option expandhosts '1'
+	option local '/${DOMAIN_NAME}/'
+	option domain '${DOMAIN_NAME}'
+	option expandhosts '${EXPANDHOSTS}'
 	option cachesize '1500'
-	option strictorder '1'
+	option strictorder '${STRICTORDER}'
+	option noresolv '${NORESOLV}'
 	option authoritative '1'
 	option readethers '1'
 	option leasefile '/tmp/dhcp.leases'
-	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
 
 config dhcp 'lan'
 	option interface 'lan'
@@ -218,16 +237,27 @@ config dhcp 'wan'
 	option ignore '1'
 EOF
 
-if [ -s "$HOSTS" ]; then
-    sed 's/^dhcp-host=//' "$HOSTS" | while IFS=',' read -r mac ip name; do
+# Merge dhcp-host entries from both dhcp-hosts.txt and dnsmasq_options.conf (deduplicated)
+HOST_TMP="/tmp/dhcp-hosts-merged.txt"
+{
+    [ -s "$HOSTS" ] && cat "$HOSTS"
+    [ -s "$DNSMASQ_OPTS" ] && grep -E '^dhcp-host=' "$DNSMASQ_OPTS" || true
+} | sort -u > "$HOST_TMP"
+
+HOST_COUNT=0
+if [ -s "$HOST_TMP" ]; then
+    sed 's/^dhcp-host=//' "$HOST_TMP" | while IFS=',' read -r mac ip name; do
         [ -z "$mac" ] || [ -z "$ip" ] && continue
         uci add dhcp host >/dev/null
-        uci set dhcp.@host[-1].name="$name"
+        [ -n "$name" ] && uci set dhcp.@host[-1].name="$name"
         uci set dhcp.@host[-1].mac="$mac"
         uci set dhcp.@host[-1].ip="$ip"
     done
     uci commit dhcp
+    HOST_COUNT=$(wc -l < "$HOST_TMP")
 fi
+rm -f "$HOST_TMP"
+echo "  -> Imported ${HOST_COUNT} static DHCP host reservation(s)."
 
 echo "[5/7] Writing /etc/config/wireless..."
 cat <<EOF > /etc/config/wireless
@@ -549,6 +579,6 @@ fw4 check
 
 echo ""
 echo "Migration staged cleanly! Backup saved to: $BACKUP_DIR"
-echo "If exported without --noredact, update <REDACTED> in /etc/config/wireless first."
+echo "If exported without --noredact, update <REPLACE_PSK> in /etc/config/wireless first."
 echo "Then apply with:"
 echo "  sysctl -p && /etc/init.d/network reload && /etc/init.d/dnsmasq restart && fw4 reload && wifi reload"

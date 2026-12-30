@@ -1,11 +1,12 @@
 #!/bin/sh
 # ==============================================================================
-# ddwrt_to_openwrt_export.sh
+# ddwrt_to_openwrt_export.sh (v2)
 # ==============================================================================
 # PURPOSE:
-#   Exports DD-WRT router configuration (custom scripts, core network/bridge/
-#   DHCP/DDNS NVRAM keys, wireless settings, and static DHCP reservations) from
-#   a live Linksys MX4300 running DD-WRT into a portable tarball:
+#   Exports DD-WRT router configuration (custom scripts, full dnsmasq_options,
+#   core network/bridge/DHCP/DDNS NVRAM keys, wireless settings, and deduplicated
+#   static DHCP reservations) from a live Linksys MX4300 running DD-WRT into a
+#   portable tarball:
 #     /tmp/ddwrt-migration-bundle.tar.gz
 #
 # USAGE:
@@ -20,8 +21,9 @@
 #   - By default, all passwords, Wi-Fi PSKs, DDNS tokens, SNMP communities,
 #     RADIUS passphrases, and SSH/VPN private keys are replaced with <REDACTED>
 #     or [REDACTED_PEM_BLOCK].
-#   - Custom shell scripts (rc_firewall.sh, rc_startup.sh, rc_usb.sh) are copied
-#     verbatim; inspect them before sharing if they contain hardcoded secrets.
+#   - Custom shell scripts (rc_firewall.sh, rc_startup.sh, rc_usb.sh) and
+#     dnsmasq_options.conf are copied verbatim; inspect them before sharing if
+#     they contain hardcoded secrets.
 #   - Transfer the generated bundle to OpenWrt at /tmp/ddwrt-migration-bundle.tar.gz
 #     before running ddwrt_to_openwrt_import.sh.
 # ==============================================================================
@@ -37,8 +39,9 @@ cat <<EOF
 DD-WRT TO OPENWRT EXPORT SCRIPT (ddwrt_to_openwrt_export.sh)
 ====================================================================
 Exports DD-WRT NVRAM settings (network, bridges, DHCP, static leases,
-wireless, DDNS) and custom scripts (rc_firewall, rc_startup, rc_usb)
-into a portable migration bundle for ddwrt_to_openwrt_import.sh.
+full dnsmasq_options, wireless, DDNS) and custom scripts (rc_firewall,
+rc_startup, rc_usb) into a portable migration bundle for
+ddwrt_to_openwrt_import.sh.
 ====================================================================
 
 EOF
@@ -101,8 +104,8 @@ MODE: REDACTED (DEFAULT — SAFE TO SHARE)
   communities, and SSH/VPN private keys are replaced with <REDACTED>
   or [REDACTED_PEM_BLOCK].
 - Note: Custom shell scripts (rc_firewall.sh, rc_startup.sh, rc_usb.sh)
-  are copied verbatim—check them before sharing if you hardcoded any
-  secrets inside those scripts.
+  and dnsmasq_options.conf are copied verbatim—check them before sharing
+  if you hardcoded any secrets inside them.
 - To include raw secrets for a live OpenWrt migration, re-run with:
     $0 --noredact
 ====================================================================
@@ -126,29 +129,36 @@ WARNING — MODE: UNREDACTED (--noredact / NOREDACT=1)
 EOF
 fi
 
-echo "[1/5] Exporting custom scripts..."
+echo "[1/6] Exporting custom scripts..."
 nvram get rc_firewall > "$OUT_DIR/rc_firewall.sh"
 nvram get rc_startup  > "$OUT_DIR/rc_startup.sh"
 nvram get rc_usb      > "$OUT_DIR/rc_usb.sh"
 
-echo "[2/5] Exporting core network, bridge, DHCP, and DDNS settings..."
+echo "[2/6] Exporting full dnsmasq_options..."
+nvram get dnsmasq_options > "$OUT_DIR/dnsmasq_options.conf"
+
+echo "[3/6] Exporting core network, bridge, DHCP, and DDNS settings..."
 if [ "$REDACT" = "1" ]; then
     nvram show 2>/dev/null         | grep -E '^(router_name|lan_|wan_|br[0-3]_|bridges|mdhcpd|dhcp-|dhcp_|forward_port|ddns_|mdns_|cron_jobs|ipv6_)'         | redact_stream         | sort > "$OUT_DIR/core-nvram.txt"
 else
     nvram show 2>/dev/null         | grep -E '^(router_name|lan_|wan_|br[0-3]_|bridges|mdhcpd|dhcp-|dhcp_|forward_port|ddns_|mdns_|cron_jobs|ipv6_)'         | sort > "$OUT_DIR/core-nvram.txt"
 fi
 
-echo "[3/5] Exporting wireless settings..."
+echo "[4/6] Exporting wireless settings..."
 if [ "$REDACT" = "1" ]; then
     nvram show 2>/dev/null         | grep -E '^(wlan[0-9._]*|wl[0-9._]*|radio[0-9._]*)'         | redact_stream         | sort > "$OUT_DIR/wireless-nvram.txt"
 else
     nvram show 2>/dev/null         | grep -E '^(wlan[0-9._]*|wl[0-9._]*|radio[0-9._]*)'         | sort > "$OUT_DIR/wireless-nvram.txt"
 fi
 
-echo "[4/5] Exporting static DHCP reservations..."
-nvram show 2>/dev/null | grep '^dhcp-host=' | sort > "$OUT_DIR/dhcp-hosts.txt"
+echo "[5/6] Exporting static DHCP reservations (from both dnsmasq_options and nvram)..."
+{
+    grep -E '^dhcp-host=' "$OUT_DIR/dnsmasq_options.conf" 2>/dev/null || true
+    nvram show 2>/dev/null | grep -E '^dhcp-host=' || true
+} | sort -u > "$OUT_DIR/dhcp-hosts.txt"
+echo "  -> Found $(wc -l < "$OUT_DIR/dhcp-hosts.txt") unique static DHCP reservation(s)."
 
-echo "[5/5] Creating archive: $ARCHIVE"
+echo "[6/6] Creating archive: $ARCHIVE"
 tar -czf "$ARCHIVE" -C /tmp ddwrt-export
 
 ls -lh "$ARCHIVE"
