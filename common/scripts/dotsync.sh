@@ -149,13 +149,8 @@ EOF
     src_abs="${PKG_DIR}/${rel_path}"
 
     # Create destination subdirectory if needed (e.g. ~/.config/..., ~/.ssh with 0700)
-    if [ ! -d "$dest_dir" ]; then
-      if [ "$dest_dir" = "${TARGET_DIR}/.ssh" ]; then
-        mkdir -m 0700 -p "$dest_dir"
-      else
-        mkdir -p "$dest_dir"
-      fi
-    fi
+    mkdir -p "$dest_dir"
+    [ "$dest_dir" = "${TARGET_DIR}/.ssh" ] && chmod 0700 "$dest_dir"
 
     # Skip if destination already resolves to the exact same file (via direct symlink or symlinked parent directory)
     if [ -e "$dest" ] || [ -L "$dest" ]; then
