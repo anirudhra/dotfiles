@@ -52,6 +52,37 @@ Asuswrt-Merlin stores user configurations and persistent scripts on the `/jffs` 
 jffsbackup
 ```
 
+#### Enabling dotfiles aliases (repo cloned on the router)
+
+Use this instead of the standalone `profile.add` above when you want the shared aliases from `home/`. Routers never use GNU Stow: the firmware login file is only a small bootloader, the aliases stay in the cloned repo (reached via `ALIASES_HOME`), and [`dotsync.sh`](../common/scripts/dotsync.sh) in router mode links only `dotfiles`, `.vimrc`, `.vim`, and `.config` into the login home. Never symlink the login file to `home/.profile`.
+
+* **Login home vs. persistent storage:** the login home is RAM (`/tmp/home/root`, wiped on reboot). Keep the clone on USB (`/opt/root`, via Entware) or, failing that, on JFFS (`/jffs/root`).
+* **Prerequisites:** JFFS custom scripts and configs enabled (Administration > System), a USB drive mounted at `/opt` with Entware (`/opt/etc/profile` present), and `git` from Entware.
+
+```bash
+# Clone to persistent USB storage
+opkg install git git-http
+mkdir -p /jffs/configs /opt/root
+git clone --depth=1 https://github.com/anirudhra/dotfiles /opt/root/dotfiles
+
+# Install the bootloader as the firmware login hook (back up any existing one first)
+cp /jffs/configs/profile.add /jffs/configs/profile.add.bak 2>/dev/null
+cat > /jffs/configs/profile.add <<'EOF'
+export ROOT_HOME="/opt/root"
+export DOTFILES_HOME="${ROOT_HOME}"
+[ -r "${DOTFILES_HOME}/dotfiles/home/.profile.merlin" ] &&
+  . "${DOTFILES_HOME}/dotfiles/home/.profile.merlin"
+EOF
+
+# Link the supporting files into the RAM login home, then re-login
+DOTFILES_HOME=/opt/root WRT_LINK_HOME=/tmp/home/root sh /opt/root/dotfiles/common/scripts/dotsync.sh
+exit  # SSH back in
+```
+
+Sourcing chain: `/jffs/configs/profile.add` → `home/.profile.merlin` (loads Entware, sets `OS_TYPE=asuswrt`) → `home/.profile.wrt` (recreates the links in `/tmp/home/root` on every login) → `home/.profile` → `home/.aliases` → `home/.aliases_linux` → `home/.aliases_linux_wrt`. Verify with `dotinfo` and `echo $DOTFILES_HOME $ALIASES_HOME` (expect `/opt/root` and `/opt/root/dotfiles/home`).
+
+Without USB, clone to `/jffs/root/dotfiles` instead and set `DOTFILES_HOME="/jffs/root"` in the installed `/jffs/configs/profile.add`; `.profile.merlin` honours a preset `DOTFILES_HOME`. The repo's [`profile.add`](merlin/profile.add) remains the standalone, Merlin-only fallback — don't install both, or its aliases will just be overwritten by the shared ones. Once loaded, `dotupdate` pulls the repo and re-runs `dotsync.sh`.
+
 ---
 
 ### 2. OpenWrt (`router/openwrt/`)
@@ -78,6 +109,33 @@ Optimized for modern OpenWrt releases (24.x+ / snapshots) using the `apk` packag
 * **Hardware Recovery ([`recovery.md`](openwrt/recovery.md))**:
   Contains bootloader recovery, TFTP flashing, and serial pinout documentation for Qualcomm IPQ807x devices (Linksys LN1301 / MX4300).
 
+#### Enabling dotfiles aliases (repo cloned on the router)
+
+Routers never use GNU Stow: the firmware login file is only a small bootloader, the aliases stay in the cloned repo (reached via `ALIASES_HOME`), and [`dotsync.sh`](../common/scripts/dotsync.sh) in router mode links only `dotfiles`, `.vimrc`, `.vim`, and `.config` into `/root`. Never symlink `/root/.profile` to `home/.profile`, and don't edit the repo's `home/.profile` for this — only the router's own `/root/.profile` changes, and only to the bootloader below.
+
+* **Login home vs. persistent storage:** the login home is `/root` on the overlay (about 115 MB on an MX4300, and wiped by a `sysupgrade` that doesn't keep settings). Keep the clone on USB at `/opt/root` (see [`usbmount.sh`](openwrt/usbmount.sh)); without USB, use `/root/dotfiles` as the fallback.
+* **Prerequisites:** `/opt` mounted, and `git` installed.
+
+```bash
+# Clone to persistent USB storage
+apk update && apk add git
+mkdir -p /opt/root
+git clone --depth=1 https://github.com/anirudhra/dotfiles /opt/root/dotfiles
+
+# Install the bootloader as /root/.profile (copy it, don't symlink it,
+# so you still get a shell if the USB drive isn't mounted)
+cp /root/.profile /root/.profile.orig 2>/dev/null
+cp /opt/root/dotfiles/router/openwrt/dot_profile /root/.profile
+
+# Link the supporting files into /root, then re-login
+DOTFILES_HOME=/opt/root WRT_LINK_HOME=/root sh /opt/root/dotfiles/common/scripts/dotsync.sh
+exit  # SSH back in
+```
+
+Sourcing chain: `/root/.profile` ([`dot_profile`](openwrt/dot_profile)) → `home/.profile.openwrt` → `home/.profile.wrt` (recreates the links in `/root` on every login) → `home/.profile` → `home/.aliases` → `home/.aliases_linux` → `home/.aliases_linux_wrt`. Verify with `dotinfo`, `alias | grep uci`, and `echo $DOTFILES_HOME $ALIASES_HOME` (expect `/opt/root` and `/opt/root/dotfiles/home`).
+
+Without USB, clone to `/root/dotfiles` instead and change `ROOT_HOME`/`DOTFILES_HOME` in the installed `/root/.profile` copy to `/root`; `.profile.openwrt` honours a preset `DOTFILES_HOME` and otherwise prefers `/opt/root` when it exists. After a `sysupgrade` that wipes the overlay, the clone on `/opt` survives — just redo the `cp ... /root/.profile` step. Once loaded, `dotupdate` pulls the repo and re-runs `dotsync.sh`.
+
 ---
 
 ### 3. DD-WRT (`router/ddwrt/`)
@@ -93,6 +151,39 @@ Scripts and operational runbooks for DD-WRT builds with Entware:
 
 * **SmartDNS Adblocking ([`ddwrt-adblock-s.sh`](ddwrt/ddwrt-adblock-s.sh))**:
   Downloads ad-blocking blacklists, cleans and deduplicates domains, applies custom whitelists, and compiles a SmartDNS configuration file into `/tmp/smartdns.conf`.
+
+#### Enabling dotfiles aliases (repo cloned on the router)
+
+Routers never use GNU Stow: the login file is only a small bootloader recreated at boot, the aliases stay in the cloned repo (reached via `ALIASES_HOME`), and [`dotsync.sh`](../common/scripts/dotsync.sh) in router mode links only `dotfiles`, `.vimrc`, `.vim`, and `.config` into the login home. Never point the login file at `home/.profile` directly.
+
+* **Login home vs. persistent storage:** the login home is RAM (`/tmp/root`, wiped on every reboot), so DD-WRT has no persistent `.profile` to edit. Keep the clone on USB (`/opt/root`, via Entware) or, failing that, on JFFS (`/jffs/root`), and recreate the login file from the Startup commands instead.
+* **Prerequisites:** a USB drive mounted at `/opt` with Entware installed ([`entware_install.sh`](ddwrt/entware_install.sh) or [`commands/entware.md`](ddwrt/commands/entware.md)), `git` from Entware, and the Entware init (`rc.unslung start`) already in your Startup commands.
+
+```bash
+# Clone to persistent USB storage
+opkg install git git-http
+mkdir -p /opt/root
+git clone --depth=1 https://github.com/anirudhra/dotfiles /opt/root/dotfiles
+
+# Link the supporting files into the RAM login home for this session
+DOTFILES_HOME=/opt/root WRT_LINK_HOME=/tmp/root sh /opt/root/dotfiles/common/scripts/dotsync.sh
+```
+
+Then make it survive reboots: in **Administration > Commands > Startup**, keep the "Login Shell Setup" block from [`commands/startupcmd.md`](ddwrt/commands/startupcmd.md), which recreates `/tmp/root/.ashrc` after `/opt` mounts, and **Save Startup**:
+
+```bash
+cat <<'EOF' > /tmp/root/.ashrc
+export ROOT_HOME="/opt/root"
+export JFFS_HOME="/jffs"
+export DOTFILES_HOME="${ROOT_HOME}"
+[ -r "${DOTFILES_HOME}/dotfiles/home/.profile.ddwrt" ] &&
+  . "${DOTFILES_HOME}/dotfiles/home/.profile.ddwrt"
+EOF
+```
+
+Re-login (or reboot) to pick it up. Sourcing chain: `/tmp/root/.ashrc` → `home/.profile.ddwrt` (loads `/opt/etc/profile`, i.e. Entware, first) → `home/.profile.wrt` (recreates the links in `/tmp/root` on every login) → `home/.profile` → `home/.aliases` → `home/.aliases_linux` → `home/.aliases_linux_wrt`. Verify with `dotinfo`, `alias | grep nv`, and `echo $DOTFILES_HOME $ALIASES_HOME` (expect `/opt/root` and `/opt/root/dotfiles/home`).
+
+Without USB, clone to `/jffs/root/dotfiles` instead and set `DOTFILES_HOME="/jffs/root"` in the `.ashrc` block in Startup; `.profile.ddwrt` honours a preset `DOTFILES_HOME` and otherwise prefers `/opt/root` when it exists. Once loaded, `dotupdate` pulls the repo and re-runs `dotsync.sh`.
 
 * **WebUI Command Recipes ([`commands/`](ddwrt/commands/))**:
   DD-WRT NVRAM scripts configured via **Administration > Commands**:
